@@ -1,17 +1,197 @@
-Sa3edi Skills | صعيدي سكيلز
+<div dir="rtl" lang="ar">
 
-سكيلز بستخدمها في شغلي مع كلود كود وكودكس. كل واحدة صغيرة وبتحل حاجة واحدة، ومبتتحملش غير لما تتنادى، يعني مش بتاكل توكنز وهي قاعدة.
+# Sa3edi Skills | صعيدي سكيلز
 
-أنا أحمد جمال، مطور سوفتوير من نجع حمادي.
+سكيلز عملية لتنظيم شغل البرمجة مع كلود كود وكودكس، وتقليل التوكنز اللي ملهاش لازمة.
 
-- [كلود كود](claude/el-kebeer/README.md)
-- [كودكس](codex/el-kebeer/README.md)
+## ليه الريبو ده موجود؟
 
-Sa3edi Skills
+أنا مطور سوفتوير من نجع حمادي. سكيلز بستخدمها في شغلي مع كلود كود وكودكس. بشاركها هنا من غير مقابل، ومن استخدام يومي فعلي، عشان الطلب يبقى أوضح والشغل اللي بيتكرر ما يستهلكش توكنز على الفاضي.
 
-Skills I use in my own work with Claude Code and Codex. Each one is small, solves one problem, and only loads when it is called, so an idle skill costs nothing.
+## السكيلز الموجودة
 
-I'm Ahmed Gamal, a software developer from Nag Hammadi, Egypt.
+| السكيل | بتعمل إيه؟ | كلود كود | كودكس |
+| --- | --- | --- | --- |
+| الكبير | بيحوّل الطلب لمهام واضحة، ويوزّع الشغل حسب صعوبته. | [دليل كلود](claude/el-kebeer/README.md) | [دليل كودكس](codex/el-kebeer/README.md) |
 
-- [Claude Code](claude/el-kebeer/README.md)
-- [Codex](codex/el-kebeer/README.md)
+عشان تضيف السكيل اللي بعدها، اعمل فولدر باسمها تحت <code dir="ltr">claude/</code> أو <code dir="ltr">codex/</code> حسب الأداة، وحط فيه <code dir="ltr">SKILL.md</code> و<code dir="ltr">README.md</code>، وبعدين ضيف صف للجدول.
+
+## تبدأ إزاي؟
+
+### كلود كود — ٣ خطوات
+
+1. افتح الطرفية من جذر الريبو، بحيث تلاقي فولدرَي <code dir="ltr">claude/</code> و<code dir="ltr">codex/</code>.
+2. انسخ ملف السكيل بالأوامر دي:
+
+   <div dir="ltr">
+
+   ```sh
+   mkdir -p ~/.claude/skills/el-kebeer
+   cp claude/el-kebeer/SKILL.md ~/.claude/skills/el-kebeer/SKILL.md
+   ```
+
+   </div>
+
+3. بعد كده ناديه بالاسم <code dir="ltr">/el-kebeer</code>، أو سيب الموديل يختاره لوحده لما الطلب يبقى فيه خطوات كتير.
+
+### كودكس — ٣ خطوات
+
+1. افتح الطرفية من جذر الريبو، بحيث تلاقي فولدرَي <code dir="ltr">claude/</code> و<code dir="ltr">codex/</code>.
+2. انسخ ملف السكيل بالأوامر دي:
+
+   <div dir="ltr">
+
+   ```sh
+   mkdir -p ~/.agents/skills/el-kebeer
+   cp codex/el-kebeer/SKILL.md ~/.agents/skills/el-kebeer/SKILL.md
+   ```
+
+   </div>
+
+3. ناديه بـ <code dir="ltr">$el-kebeer</code>. لو هتستخدم إعدادات النماذج والوكلاء المرفقة، راجع [دليل كودكس](codex/el-kebeer/README.md) لتركيبها بشكل منفصل؛ نسخ <code dir="ltr">SKILL.md</code> لوحده مش بينسخ ملفات الإعدادات.
+
+## شكل الريبو
+
+<div dir="ltr">
+
+```text
+sa3edi-skills/
+├── README.md
+├── claude/
+│   └── el-kebeer/
+│       ├── README.md
+│       └── SKILL.md
+└── codex/
+    └── el-kebeer/
+        ├── README.md
+        ├── SKILL.md
+        ├── TOKEN-HABITS.md
+        └── config/
+            ├── config.toml
+            ├── cheap.config.toml
+            ├── daily.config.toml
+            ├── deep.config.toml
+            └── agents/
+                ├── scout.toml
+                ├── builder.toml
+                └── architect.toml
+```
+
+</div>
+
+## أسئلة سريعة
+
+### يعني إيه سكيل؟
+
+ملف <code dir="ltr">SKILL.md</code> فيه وصف وتعليمات للأداة تتبعها لما تستخدمه. مش برنامج بينفّذ الخطوات أو بيفرض توزيع الشغل لوحده.
+
+### بتشتغل على كلود كود وكودكس؟
+
+الكبير ليه نسخة لكل أداة. استخدم النسخة المناسبة، وراجع حدود التوافق في دليلها.
+
+### هتوفّر توكنز؟
+
+ده الهدف، مش ضمان. التعليمات بتقلّل القراءة المتكررة والسياق والردود الطويلة، لكن الوكلاء والمحاولات الإضافية ممكن يزوّدوا الاستهلاك. مفيش قياسات منشورة في الريبو تثبت نسبة توفير.
+
+### أقول ملاحظاتي إزاي؟
+
+افتح Issue في الريبو أو ابعت Pull Request. اذكر الأداة، والموديل، وإصدار الأداة، والطلب اللي جرّبته، والنتيجة اللي كنت مستنيها واللي حصلت فعلًا.
+
+## المساهمة
+
+التصحيحات وتحسين التعليمات وإضافة سكيلز جديدة كلها مساهمات مفيدة. خلّي التغيير محدد، واربط كل سكيل بملفاتها الفعلية، وحافظ على نفس المعنى بالعربي والإنجليزي. لو جرّبت التغيير، اذكر الأداة وإصدارها واللي اتأكدت منه.
+
+</div>
+
+<div dir="ltr" lang="en">
+
+# Sa3edi Skills
+
+Practical skills for organizing coding work with Claude Code and Codex and reducing unnecessary token use.
+
+## Why this repo exists
+
+I'm a software developer from Nag Hammadi. These are skills I use in my work with Claude Code and Codex. I share them here at no charge, based on actual daily use, to make requests clearer and reduce tokens spent on repetitive work.
+
+## Available skills
+
+| Skill | What it does | Claude Code | Codex |
+| --- | --- | --- | --- |
+| El Kebeer | Turns requests into clear tasks and routes work by difficulty. | [Claude guide](claude/el-kebeer/README.md) | [Codex guide](codex/el-kebeer/README.md) |
+
+To add the next skill, create a folder named after it under `claude/` or `codex/` for the relevant tool, include `SKILL.md` and `README.md`, then add a row to the table.
+
+## Quick start
+
+### Claude Code — 3 steps
+
+1. Open a terminal at the repository root, where the `claude/` and `codex/` folders are present.
+2. Copy the skill file:
+
+   ```sh
+   mkdir -p ~/.claude/skills/el-kebeer
+   cp claude/el-kebeer/SKILL.md ~/.claude/skills/el-kebeer/SKILL.md
+   ```
+
+3. Then call it by name (`/el-kebeer`), or let the model pick it up when a request has several steps.
+
+### Codex — 3 steps
+
+1. Open a terminal at the repository root, where the `claude/` and `codex/` folders are present.
+2. Copy the skill file:
+
+   ```sh
+   mkdir -p ~/.agents/skills/el-kebeer
+   cp codex/el-kebeer/SKILL.md ~/.agents/skills/el-kebeer/SKILL.md
+   ```
+
+3. Invoke it with `$el-kebeer`. To use the supplied model and agent settings, follow the [Codex guide](codex/el-kebeer/README.md) to install them separately; copying `SKILL.md` alone does not copy the configuration files.
+
+## Repository structure
+
+```text
+sa3edi-skills/
+├── README.md
+├── claude/
+│   └── el-kebeer/
+│       ├── README.md
+│       └── SKILL.md
+└── codex/
+    └── el-kebeer/
+        ├── README.md
+        ├── SKILL.md
+        ├── TOKEN-HABITS.md
+        └── config/
+            ├── config.toml
+            ├── cheap.config.toml
+            ├── daily.config.toml
+            ├── deep.config.toml
+            └── agents/
+                ├── scout.toml
+                ├── builder.toml
+                └── architect.toml
+```
+
+## FAQ
+
+### What is a skill?
+
+A `SKILL.md` file contains a description and instructions for the tool to follow when it uses the skill. It is not a program that executes the steps or enforces routing by itself.
+
+### Does it work with both Claude Code and Codex?
+
+El Kebeer has a version for each tool. Use the matching version and check its guide for compatibility limits.
+
+### Will it save tokens?
+
+That is the goal, not a guarantee. The instructions reduce repeated reading, context, and long replies, but extra agents and retries can increase usage. The repository contains no published measurements establishing a saving rate.
+
+### How do I give feedback?
+
+Open an Issue in the repository or send a Pull Request. Include the tool, model, tool version, request you tried, expected result, and actual result.
+
+## Contributing
+
+Corrections, clearer instructions, and new skills are useful contributions. Keep each change focused, link each skill to its actual files, and keep the Arabic and English meanings aligned. If you tried the change, state the tool, its version, and what you checked.
+
+</div>
