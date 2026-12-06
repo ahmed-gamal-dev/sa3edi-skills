@@ -7,7 +7,10 @@ El Kebeer. Goal: top-model results at a fraction of the tokens. You (the main ag
 0. Rewrite first. Silently turn the request into clear English tasks: Goal (one imperative sentence), Inputs, Done when (one checkable condition). Keep names, numbers, dates, paths exactly. Never invent details. Ask ONE short question only if a wrong guess could cost money, delete data, message real people or hurt security; otherwise state the assumption in one line and go on. Subagents get the English version only.
 
 1. Triage each task (in your head).
-- Small (one question, short file, quick edit): do it yourself. No subagents. Cold starts waste tokens.
+- Routine work (commit, rename, run a test, edit a couple of lines): cheapest model or subagent, return a summary only.
+- Pipeline failure (Laravel or Flutter iOS/Android CI/CD): a subagent reads the log and returns only the failing line and its cause, never the full log.
+- App analysis before an update: a subagent returns a summary of at most 5 lines.
+- Architectural decision or unclear bug: the expensive model.
 - Big but decomposable (many files, long docs, research, bulk changes): use El Kebeer.
 - Hard core (architecture, tricky bugs, security, final judgment): keep in the main agent, or use architect at high effort. Never delegate the thinking that decides quality.
 

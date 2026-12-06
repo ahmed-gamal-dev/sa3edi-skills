@@ -17,7 +17,10 @@ If a wrong guess could cost money, delete data, message real people or hurt secu
 Subagents always receive the English version, never the raw Arabic.
 
 1. Triage (decide in your head, do not write it out)
-Small task (one question, one short file, a quick edit): do it yourself. Do NOT spawn subagents. Each subagent starts cold and costs overhead, so on small tasks it wastes tokens.
+- Routine work (commit, rename, run a test, edit a couple of lines): cheapest model or subagent, return a summary only.
+- Pipeline failure (Laravel or Flutter iOS/Android CI/CD): a subagent reads the log and returns only the failing line and its cause, never the full log.
+- App analysis before an update: a subagent returns a summary of at most 5 lines.
+- Architectural decision or unclear bug: the expensive model.
 Big but decomposable (many files, long documents, research across several sources, bulk changes): use El Kebeer.
 Hard reasoning core (architecture decisions, tricky bugs, security, final judgment, anything subtle): keep it in the main model. Never delegate the thinking that decides quality.
 If a message has several tasks, triage each one separately.
