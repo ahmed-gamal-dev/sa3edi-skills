@@ -13,8 +13,9 @@
 | السكيل | بتعمل إيه؟ | كلود كود | كودكس |
 | --- | --- | --- | --- |
 | الكبير | بيحوّل الطلب لمهام واضحة، ويوزّع الشغل حسب صعوبته. | [دليل كلود](claude/el-kebeer/README.md) | [دليل كودكس](codex/el-kebeer/README.md) |
+| My Team | بيختار عضوًا واحدًا لكل محادثة ويلتزم بدوره ومهامه وحدوده. | [دليل كلود](claude/my-team/README.md) | [دليل كودكس](codex/my-team/README.md) |
 
-عشان تضيف السكيل اللي بعدها، اعمل فولدر باسمها تحت <code dir="ltr">claude/</code> أو <code dir="ltr">codex/</code> حسب الأداة، وحط فيه <code dir="ltr">SKILL.md</code> و<code dir="ltr">README.md</code>، وبعدين ضيف صف للجدول.
+عشان تضيف سكيل، اعمل فولدر مصدر باسمها تحت <code dir="ltr">claude/</code> أو <code dir="ltr">codex/</code> حسب الأداة، وحط فيه <code dir="ltr">SKILL.md</code> و<code dir="ltr">README.md</code>، وبعدين ضيف صف للجدول. لو السكيل جزء من إعدادات الريبو نفسه، ضيف نسخة المشروع في مسار الأداة المناسب.
 
 ## تبدأ إزاي؟
 
@@ -50,6 +51,24 @@
 
 3. ناديه بـ <code dir="ltr">$el-kebeer</code>. لو هتستخدم إعدادات النماذج والوكلاء المرفقة، راجع [دليل كودكس](codex/el-kebeer/README.md) لتركيبها بشكل منفصل؛ نسخ <code dir="ltr">SKILL.md</code> لوحده مش بينسخ ملفات الإعدادات.
 
+### My Team — تثبيت داخل المشروع
+
+انسخ نسخة الأداة المناسبة إلى جذر الريبو اللي عايز تفعّل فيه اختيار أعضاء الفريق. الأوامر دي بتثبت السكيل في الريبو الحالي، مش في مجلد المستخدم:
+
+<div dir="ltr">
+
+```sh
+mkdir -p .claude/skills/my-team
+cp claude/my-team/SKILL.md .claude/skills/my-team/SKILL.md
+
+mkdir -p .agents/skills/my-team
+cp codex/my-team/SKILL.md .agents/skills/my-team/SKILL.md
+```
+
+</div>
+
+لو بتثبتها في ريبو تاني، شغّل الأوامر من جذر الريبو المستهدف واستخدم مسار ملفات المصدر في نسخة `sa3edi-skills`. لو ملف الوجهة موجود، اسأل قبل استبداله. السكيل بتجهّز تعليمات الفريق داخل الريبو بعد الموافقة، وقواعدها الدائمة موجودة في `SKILL.md`.
+
 ## شكل الريبو
 
 <div dir="ltr">
@@ -57,24 +76,38 @@
 ```text
 sa3edi-skills/
 ├── README.md
+├── .agents/
+│   └── skills/my-team/SKILL.md
+├── .claude/
+│   └── skills/my-team/SKILL.md
+├── .github/
+│   └── copilot-instructions.md
+├── AGENTS.md
+├── CLAUDE.md
 ├── claude/
-│   └── el-kebeer/
+│   ├── el-kebeer/
+│   │   ├── README.md
+│   │   └── SKILL.md
+│   └── my-team/
 │       ├── README.md
 │       └── SKILL.md
 └── codex/
-    └── el-kebeer/
+    ├── el-kebeer/
+    │   ├── README.md
+    │   ├── SKILL.md
+    │   ├── TOKEN-HABITS.md
+    │   └── config/
+    │       ├── config.toml
+    │       ├── cheap.config.toml
+    │       ├── daily.config.toml
+    │       ├── deep.config.toml
+    │       └── agents/
+    │           ├── scout.toml
+    │           ├── builder.toml
+    │           └── architect.toml
+    └── my-team/
         ├── README.md
-        ├── SKILL.md
-        ├── TOKEN-HABITS.md
-        └── config/
-            ├── config.toml
-            ├── cheap.config.toml
-            ├── daily.config.toml
-            ├── deep.config.toml
-            └── agents/
-                ├── scout.toml
-                ├── builder.toml
-                └── architect.toml
+        └── SKILL.md
 ```
 
 </div>
@@ -118,8 +151,9 @@ I'm a software developer from Nag Hammadi. These are skills I use in my work wit
 | Skill | What it does | Claude Code | Codex |
 | --- | --- | --- | --- |
 | El Kebeer | Turns requests into clear tasks and routes work by difficulty. | [Claude guide](claude/el-kebeer/README.md) | [Codex guide](codex/el-kebeer/README.md) |
+| My Team | Selects one team member per conversation and enforces their role, duties, and boundaries. | [Claude guide](claude/my-team/README.md) | [Codex guide](codex/my-team/README.md) |
 
-To add the next skill, create a folder named after it under `claude/` or `codex/` for the relevant tool, include `SKILL.md` and `README.md`, then add a row to the table.
+To add a skill, create a source folder under `claude/` or `codex/` for the relevant tool, include `SKILL.md` and `README.md`, then add a row to the table. If the skill is part of this repository's own setup, also add the project-local installation copy.
 
 ## Quick start
 
@@ -147,29 +181,57 @@ To add the next skill, create a folder named after it under `claude/` or `codex/
 
 3. Invoke it with `$el-kebeer`. To use the supplied model and agent settings, follow the [Codex guide](codex/el-kebeer/README.md) to install them separately; copying `SKILL.md` alone does not copy the configuration files.
 
+### My Team — project-local install
+
+Copy the tool-specific source into the repository where you want team-member selection. These commands install into this repository, not the user's home directory:
+
+```sh
+mkdir -p .claude/skills/my-team
+cp claude/my-team/SKILL.md .claude/skills/my-team/SKILL.md
+
+mkdir -p .agents/skills/my-team
+cp codex/my-team/SKILL.md .agents/skills/my-team/SKILL.md
+```
+
+For another repository, run from its root and use the source path from your `sa3edi-skills` checkout. Ask before replacing an existing destination. The skill sets up persistent project instructions after approval; its rules live in `SKILL.md`.
+
 ## Repository structure
 
 ```text
 sa3edi-skills/
 ├── README.md
+├── .agents/
+│   └── skills/my-team/SKILL.md
+├── .claude/
+│   └── skills/my-team/SKILL.md
+├── .github/
+│   └── copilot-instructions.md
+├── AGENTS.md
+├── CLAUDE.md
 ├── claude/
-│   └── el-kebeer/
+│   ├── el-kebeer/
+│   │   ├── README.md
+│   │   └── SKILL.md
+│   └── my-team/
 │       ├── README.md
 │       └── SKILL.md
 └── codex/
-    └── el-kebeer/
+    ├── el-kebeer/
+    │   ├── README.md
+    │   ├── SKILL.md
+    │   ├── TOKEN-HABITS.md
+    │   └── config/
+    │       ├── config.toml
+    │       ├── cheap.config.toml
+    │       ├── daily.config.toml
+    │       ├── deep.config.toml
+    │       └── agents/
+    │           ├── scout.toml
+    │           ├── builder.toml
+    │           └── architect.toml
+    └── my-team/
         ├── README.md
-        ├── SKILL.md
-        ├── TOKEN-HABITS.md
-        └── config/
-            ├── config.toml
-            ├── cheap.config.toml
-            ├── daily.config.toml
-            ├── deep.config.toml
-            └── agents/
-                ├── scout.toml
-                ├── builder.toml
-                └── architect.toml
+        └── SKILL.md
 ```
 
 ## FAQ
