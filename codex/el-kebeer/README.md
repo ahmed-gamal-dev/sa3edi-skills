@@ -50,7 +50,7 @@ Done when: The headings use valid Markdown and the original wording is unchanged
 
    ```sh
    mkdir -p ~/.agents/skills/el-kebeer
-   cp codex/el-kebeer/SKILL.md ~/.agents/skills/el-kebeer/SKILL.md
+   cp -R codex/el-kebeer/SKILL.md codex/el-kebeer/TOKEN-HABITS.md codex/el-kebeer/references codex/el-kebeer/scripts ~/.agents/skills/el-kebeer/
    ```
 
    </div>
@@ -90,6 +90,10 @@ Done when: The headings use valid Markdown and the original wording is unchanged
 </div>
 
 دي قيم القوالب الموجودة، مش ضمان إن كل موديل متاح في خطتك.
+
+## المراجع والسكريبتات
+
+فولدر السكيل فيه مراجع بتتقرا عند الحاجة بس: [Laravel](references/laravel.md)، [Flutter](references/flutter.md)، [DevOps](references/devops.md)، [SEO](references/seo.md)، و[بناء الأدوات و MCP](references/tool-builder.md). ومعاها سكريبتين: [<code dir="ltr">kb-run.sh</code>](scripts/kb-run.sh) بيشغّل أمر مخرجاته كتير ويرجّع سطور الخطأ وآخر كام سطر بس، و[<code dir="ltr">mcp-template.mjs</code>](scripts/mcp-template.mjs) قالب MCP في ملف واحد من غير مكتبات. السكريبتات محتاجة <code dir="ltr">bash</code> و <code dir="ltr">Node 18+</code>.
 
 ## عادات لتقليل التوكنز
 
@@ -160,7 +164,7 @@ This is a small example: triage keeps it with the main model, without subagents.
 
    ```sh
    mkdir -p ~/.agents/skills/el-kebeer
-   cp codex/el-kebeer/SKILL.md ~/.agents/skills/el-kebeer/SKILL.md
+   cp -R codex/el-kebeer/SKILL.md codex/el-kebeer/TOKEN-HABITS.md codex/el-kebeer/references codex/el-kebeer/scripts ~/.agents/skills/el-kebeer/
    ```
 
 2. Review the templates in [config](config/). If you already have configuration, merge the values you need rather than replacing the whole file. The intended paths are:
@@ -190,6 +194,10 @@ This is a small example: triage keeps it with the main model, without subagents.
 | `architect` | `gpt-6.2-astra` | `high` |
 
 These are the values in the included templates, not a guarantee that your plan has every model.
+
+## References and scripts
+
+The skill folder has references that are read only when needed: [Laravel](references/laravel.md), [Flutter](references/flutter.md), [DevOps](references/devops.md), [SEO](references/seo.md), and [building tools and MCP servers](references/tool-builder.md). It also has two scripts: [`kb-run.sh`](scripts/kb-run.sh) runs a noisy command and returns only the error lines and a short tail, and [`mcp-template.mjs`](scripts/mcp-template.mjs) is a single-file MCP server template with no dependencies. The scripts need `bash` and Node 18+.
 
 ## Token-saving habits
 
