@@ -12,7 +12,7 @@
 
 | السكيل | بتعمل إيه؟ | كلود كود | كودكس |
 | --- | --- | --- | --- |
-| الكبير | بيحوّل الطلب لمهام واضحة، ويوزّع الشغل حسب صعوبته. | [دليل كلود](claude/el-kebeer/README.md) | [دليل كودكس](codex/el-kebeer/README.md) |
+| الكبير | بيحوّل الطلب لمهام واضحة، يفلتر مخرجات الأدوات من المصدر، يوزّع الشغل حسب صعوبته، ويبني سكريبت أو MCP للشغل المتكرر. فيه مراجع لـ Laravel و Flutter و DevOps و SEO. | [دليل كلود](claude/el-kebeer/README.md) | [دليل كودكس](codex/el-kebeer/README.md) |
 | My Team | بيختار عضوًا واحدًا لكل محادثة ويلتزم بدوره ومهامه وحدوده. | [دليل كلود](claude/my-team/README.md) | [دليل كودكس](codex/my-team/README.md) |
 
 عشان تضيف سكيل، اعمل فولدر مصدر باسمها تحت <code dir="ltr">claude/</code> أو <code dir="ltr">codex/</code> حسب الأداة، وحط فيه <code dir="ltr">SKILL.md</code> و<code dir="ltr">README.md</code>، وبعدين ضيف صف للجدول. لو السكيل جزء من إعدادات الريبو نفسه، ضيف نسخة المشروع في مسار الأداة المناسب.
@@ -22,13 +22,13 @@
 ### كلود كود — ٣ خطوات
 
 1. افتح الطرفية من جذر الريبو، بحيث تلاقي فولدرَي <code dir="ltr">claude/</code> و<code dir="ltr">codex/</code>.
-2. انسخ ملف السكيل بالأوامر دي:
+2. انسخ فولدر السكيل بالأوامر دي:
 
    <div dir="ltr">
 
    ```sh
-   mkdir -p ~/.claude/skills/el-kebeer
-   cp claude/el-kebeer/SKILL.md ~/.claude/skills/el-kebeer/SKILL.md
+   mkdir -p ~/.claude/skills
+   cp -R claude/el-kebeer ~/.claude/skills/
    ```
 
    </div>
@@ -38,13 +38,13 @@
 ### كودكس — ٣ خطوات
 
 1. افتح الطرفية من جذر الريبو، بحيث تلاقي فولدرَي <code dir="ltr">claude/</code> و<code dir="ltr">codex/</code>.
-2. انسخ ملف السكيل بالأوامر دي:
+2. انسخ فولدر السكيل بالأوامر دي:
 
    <div dir="ltr">
 
    ```sh
    mkdir -p ~/.agents/skills/el-kebeer
-   cp codex/el-kebeer/SKILL.md ~/.agents/skills/el-kebeer/SKILL.md
+   cp -R codex/el-kebeer/SKILL.md codex/el-kebeer/TOKEN-HABITS.md codex/el-kebeer/references codex/el-kebeer/scripts ~/.agents/skills/el-kebeer/
    ```
 
    </div>
@@ -87,27 +87,43 @@ sa3edi-skills/
 ├── claude/
 │   ├── el-kebeer/
 │   │   ├── README.md
-│   │   └── SKILL.md
+│   │   ├── SKILL.md
+│   │   ├── references/
+│   │   │   ├── laravel.md
+│   │   │   ├── flutter.md
+│   │   │   ├── devops.md
+│   │   │   ├── seo.md
+│   │   │   ├── tool-builder.md
+│   │   │   └── session.md
+│   │   └── scripts/
+│   │       ├── kb-run.sh
+│   │       ├── kb-usage.mjs
+│   │       ├── mcp-template.mjs
+│   │       └── guard-read.mjs
 │   └── my-team/
 │       ├── README.md
 │       └── SKILL.md
-└── codex/
-    ├── el-kebeer/
-    │   ├── README.md
-    │   ├── SKILL.md
-    │   ├── TOKEN-HABITS.md
-    │   └── config/
-    │       ├── config.toml
-    │       ├── cheap.config.toml
-    │       ├── daily.config.toml
-    │       ├── deep.config.toml
-    │       └── agents/
-    │           ├── scout.toml
-    │           ├── builder.toml
-    │           └── architect.toml
-    └── my-team/
-        ├── README.md
-        └── SKILL.md
+├── codex/
+│   ├── el-kebeer/
+│   │   ├── README.md
+│   │   ├── SKILL.md
+│   │   ├── TOKEN-HABITS.md
+│   │   ├── references/        (laravel, flutter, devops, seo, tool-builder)
+│   │   ├── scripts/           (kb-run.sh, mcp-template.mjs)
+│   │   └── config/
+│   │       ├── config.toml
+│   │       ├── cheap.config.toml
+│   │       ├── daily.config.toml
+│   │       ├── deep.config.toml
+│   │       └── agents/
+│   │           ├── scout.toml
+│   │           ├── builder.toml
+│   │           └── architect.toml
+│   └── my-team/
+│       ├── README.md
+│       └── SKILL.md
+└── tests/
+    └── run.sh
 ```
 
 </div>
@@ -150,7 +166,7 @@ I'm a software developer from Nag Hammadi. These are skills I use in my work wit
 
 | Skill | What it does | Claude Code | Codex |
 | --- | --- | --- | --- |
-| El Kebeer | Turns requests into clear tasks and routes work by difficulty. | [Claude guide](claude/el-kebeer/README.md) | [Codex guide](codex/el-kebeer/README.md) |
+| El Kebeer | Turns requests into clear tasks, filters tool output at the source, routes work by difficulty, and builds a script or MCP server for repeated work. Has references for Laravel, Flutter, DevOps, and SEO. | [Claude guide](claude/el-kebeer/README.md) | [Codex guide](codex/el-kebeer/README.md) |
 | My Team | Selects one team member per conversation and enforces their role, duties, and boundaries. | [Claude guide](claude/my-team/README.md) | [Codex guide](codex/my-team/README.md) |
 
 To add a skill, create a source folder under `claude/` or `codex/` for the relevant tool, include `SKILL.md` and `README.md`, then add a row to the table. If the skill is part of this repository's own setup, also add the project-local installation copy.
@@ -160,11 +176,11 @@ To add a skill, create a source folder under `claude/` or `codex/` for the relev
 ### Claude Code — 3 steps
 
 1. Open a terminal at the repository root, where the `claude/` and `codex/` folders are present.
-2. Copy the skill file:
+2. Copy the skill folder:
 
    ```sh
-   mkdir -p ~/.claude/skills/el-kebeer
-   cp claude/el-kebeer/SKILL.md ~/.claude/skills/el-kebeer/SKILL.md
+   mkdir -p ~/.claude/skills
+   cp -R claude/el-kebeer ~/.claude/skills/
    ```
 
 3. Then call it by name (`/el-kebeer`), or let the model pick it up when a request has several steps.
@@ -172,11 +188,11 @@ To add a skill, create a source folder under `claude/` or `codex/` for the relev
 ### Codex — 3 steps
 
 1. Open a terminal at the repository root, where the `claude/` and `codex/` folders are present.
-2. Copy the skill file:
+2. Copy the skill folder:
 
    ```sh
    mkdir -p ~/.agents/skills/el-kebeer
-   cp codex/el-kebeer/SKILL.md ~/.agents/skills/el-kebeer/SKILL.md
+   cp -R codex/el-kebeer/SKILL.md codex/el-kebeer/TOKEN-HABITS.md codex/el-kebeer/references codex/el-kebeer/scripts ~/.agents/skills/el-kebeer/
    ```
 
 3. Invoke it with `$el-kebeer`. To use the supplied model and agent settings, follow the [Codex guide](codex/el-kebeer/README.md) to install them separately; copying `SKILL.md` alone does not copy the configuration files.
@@ -211,27 +227,43 @@ sa3edi-skills/
 ├── claude/
 │   ├── el-kebeer/
 │   │   ├── README.md
-│   │   └── SKILL.md
+│   │   ├── SKILL.md
+│   │   ├── references/
+│   │   │   ├── laravel.md
+│   │   │   ├── flutter.md
+│   │   │   ├── devops.md
+│   │   │   ├── seo.md
+│   │   │   ├── tool-builder.md
+│   │   │   └── session.md
+│   │   └── scripts/
+│   │       ├── kb-run.sh
+│   │       ├── kb-usage.mjs
+│   │       ├── mcp-template.mjs
+│   │       └── guard-read.mjs
 │   └── my-team/
 │       ├── README.md
 │       └── SKILL.md
-└── codex/
-    ├── el-kebeer/
-    │   ├── README.md
-    │   ├── SKILL.md
-    │   ├── TOKEN-HABITS.md
-    │   └── config/
-    │       ├── config.toml
-    │       ├── cheap.config.toml
-    │       ├── daily.config.toml
-    │       ├── deep.config.toml
-    │       └── agents/
-    │           ├── scout.toml
-    │           ├── builder.toml
-    │           └── architect.toml
-    └── my-team/
-        ├── README.md
-        └── SKILL.md
+├── codex/
+│   ├── el-kebeer/
+│   │   ├── README.md
+│   │   ├── SKILL.md
+│   │   ├── TOKEN-HABITS.md
+│   │   ├── references/        (laravel, flutter, devops, seo, tool-builder)
+│   │   ├── scripts/           (kb-run.sh, mcp-template.mjs)
+│   │   └── config/
+│   │       ├── config.toml
+│   │       ├── cheap.config.toml
+│   │       ├── daily.config.toml
+│   │       ├── deep.config.toml
+│   │       └── agents/
+│   │           ├── scout.toml
+│   │           ├── builder.toml
+│   │           └── architect.toml
+│   └── my-team/
+│       ├── README.md
+│       └── SKILL.md
+└── tests/
+    └── run.sh
 ```
 
 ## FAQ

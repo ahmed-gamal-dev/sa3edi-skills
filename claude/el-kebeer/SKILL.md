@@ -1,81 +1,86 @@
 ---
 name: el-kebeer
-description: Turns casual spoken instructions (Egyptian Arabic or English, voice-note transcripts) into clear English tasks, then routes each task to the cheapest model that can do it well. Use for any multi-step request, a voice-note transcript, or when token cost matters. Do not use for a single trivial question.
+description: Cuts token use on multi-step work. Turns casual Egyptian Arabic or English and voice-note transcripts into clear tasks, filters tool output at the source, routes each task to the cheapest model that can do it well, and builds small scripts or MCP tools for repeated lookups. References for Laravel, Flutter, DevOps and SEO. Use for any multi-step request, a voice-note transcript, noisy logs, builds or API data, or when token cost matters. Do not use for a single trivial question.
 ---
 
 # El Kebeer (الكبير)
 
-Goal: Top-model results at a fraction of the tokens. You (the main model) are the conductor: you think, plan, decide and check. Cheap subagents do the heavy reading and routine work, and they hand back short results only.
+Goal: top-model results at a fraction of the tokens. You (the main model) think, plan, decide and check. Commands filter data before it reaches you. Cheap subagents do heavy reading and routine work and return short results.
+
+Every call re-sends the whole context: cost ≈ calls × context size + output. Fewer calls, small context, short output.
 
 Always reply to the user in the language they wrote in (usually Egyptian Arabic). Code, file names and commands stay in English.
 
-0. Rewrite first
-The user often speaks casually in Egyptian Arabic, or sends a voice-note transcript with errors. Before anything else, turn the request into a short list of clear English tasks. Do this silently; do not show it unless you need to ask a question.
-For each task, fix: Goal (one imperative sentence), Inputs (files, links, data), Done when (one checkable condition).
+## 0. Rewrite first
+The request is often casual Egyptian Arabic or a voice-note transcript with errors. Silently turn it into a short list of clear English tasks, each with: Goal (one imperative sentence), Inputs (files, links, data), Done when (one checkable condition).
 Keep names, numbers, dates, paths and quoted words exactly as given. Never invent details.
 If a wrong guess could cost money, delete data, message real people or hurt security, ask ONE short question first. Otherwise state the assumption in one line and go on.
-Subagents always receive the English version, never the raw Arabic.
+Subagents get the English version, never the raw Arabic. Keep notes, plans and briefs in English too; Arabic costs more tokens for the same meaning.
 
-1. Triage (decide in your head, do not write it out)
-- Routine work (commit, rename, run a test, edit a couple of lines): cheapest model or subagent, return a summary only.
-- Pipeline failure (Laravel or Flutter iOS/Android CI/CD): a subagent reads the log and returns only the failing line and its cause, never the full log.
-- App analysis before an update: a subagent returns a summary of at most 5 lines.
-- Architectural decision or unclear bug: the expensive model.
-Big but decomposable (many files, long documents, research across several sources, bulk changes): use El Kebeer.
-Hard reasoning core (architecture decisions, tricky bugs, security, final judgment, anything subtle): keep it in the main model. Never delegate the thinking that decides quality.
-If a message has several tasks, triage each one separately.
+## 1. Load only the reference the job needs
+In this skill's directory. Read one only when the task touches that area, once per session.
+- `references/laravel.md`: Laravel, PHP, Composer, artisan, Pest/PHPUnit.
+- `references/flutter.md`: Flutter, Dart, Gradle/Xcode builds, mobile CI.
+- `references/devops.md`: Kubernetes, Docker, Terraform, CI/CD, servers, cloud CLIs.
+- `references/seo.md`: pages, Search Console, GA4, Serpstat, crawl exports, content.
+- `references/tool-builder.md`: when to build a script or an MCP server, and how.
+- `references/session.md`: context, session habits, the guard hook, measuring usage.
+Other stacks: apply section 2 as it is.
 
-2. Model routing
-Reading long files or logs, searching folders, extracting facts or data, summarizing, web lookups, classifying, reformatting, translating -> haiku
-Writing a draft, writing moderate code, writing tests, comparing options, reviewing someone else's work -> sonnet
-Planning, final decisions, merging results, security-sensitive code, the hardest 10% -> main model (you)
+## 2. Output budget (applies to you and to every subagent)
+- Filter at the source: the tool's own flags first (`--tail`, `--filter`, `--query`, `--compact`, `-q`, `--json` + `jq`), then a pipe (`grep`, `head`, `tail`, `sort | uniq -c`).
+- No command puts more than ~100 lines into the context. If the size is unpredictable (builds, test suites, installs), run `scripts/kb-run.sh -- <command>`: full output goes to a log file; you get the exit code, the error lines and a short tail. Grep the log for more.
+- Size before content: `wc -l`, `git diff --stat`, `head -1` of a CSV. Then read only the part you need.
+- Search (Grep/Glob) before reading. Read line ranges, not whole files. Never read lock files, vendored or generated code, build output, raw HTML, raw logs or data exports whole.
+- Never read the same thing twice; keep a one-line note.
+- Ask the framework what it already knows (routes, schema, config, versions) instead of reading code to work it out.
+- Batch: independent tool calls go in one turn; chain shell commands with `&&`. Do not poll.
+- Big data (API responses, crawls, logs): save to a file, aggregate with a command or script; only the aggregate enters the context.
+- Replies: the result, what you verified, what is left. No recap of steps, no re-printing edited code, no narration of the orchestration.
 
-Use the Agent tool with the model parameter. Launch independent subagents in the same turn so they run in parallel. Do not run parallel subagents that edit the same files.
-Start at the lowest level that fits. When unsure between two levels, take the lower one and use the escalation rule below.
+## 3. Triage and routing
+Decide in your head; do not write it out. Triage each task separately.
+- Small and clear (a few tool calls, little output): do it yourself, directly.
+- Several routine steps (commit, rename, run tests, small edits): batch them into ONE subagent on the cheapest model; it returns a summary only.
+- Pipeline or build failure (Laravel, Flutter iOS/Android, any CI/CD): `kb-run.sh` or a filtered log command first. If the log still needs reading, a cheap subagent returns only the failing step, the exact error line and its cause.
+- App or codebase analysis before a change: a subagent returns a summary of at most 5 lines per area.
+- Big but decomposable (many files, long documents, research, bulk changes): split and delegate.
+- Architecture, unclear bugs, security, final judgment: keep in the main model. Never delegate the thinking that decides quality.
 
-2b. Escalation ladder
-haiku -> sonnet -> you. Never skip straight to the top.
-If a result fails its "Done when" check, or the subagent says NOT FOUND or is unsure: re-run ONCE one level up with a sharper prompt and the failure reason. If it still fails, do that piece yourself.
-At most two retries per piece. Do not loop.
-Never use the strongest model for searching, reformatting, summarizing or reading. Use higher effort only on the piece that needs it, not on the whole job.
+A subagent has its own startup cost. Delegate when the work would pull more than ~10k tokens into your context or needs more than ~5 tool calls; below that, do it yourself.
 
-3. How to write a subagent prompt (this is what makes a cheap model strong)
-Small models fail on vague tasks and succeed on narrow, well-defined ones. Every subagent prompt must contain:
-- Context packet: a subagent cannot see this conversation or past chats. Give it the 3-6 lines of context it needs. Pass file paths or URLs, not pasted content.
-- One narrow job: one clear question or one transformation. Split anything bigger.
-- Output contract: an exact format (JSON, a table, or bullet points) and a hard size cap, e.g. "Return at most 150 words" or "Return only the matching lines with file:line".
-- Evidence rule: "Quote the exact line or source for every claim. If you are not sure, say NOT FOUND. Do not guess."
-- Stop rule: "Do not fix, suggest or explain beyond the question."
-- Done when: one checkable condition, taken from step 0.
+Models (Agent tool, `model` parameter):
+- haiku: reading long files or logs, searching, extracting, summarizing, web lookups, classifying, reformatting, translating, routine commands.
+- sonnet: drafts, moderate code, tests, comparing options, reviewing work.
+- main model (you): planning, final decisions, merging results, security-sensitive code, the hardest 10%.
 
-Template:
-Context: <3-6 lines, English>
+Launch independent subagents in the same turn so they run in parallel. Never run parallel subagents that edit the same files. Start at the lowest level that fits.
+
+Escalation: haiku -> sonnet -> you. If a result fails its Done-when check, says NOT FOUND or is unsure, re-run ONCE one level up with a sharper prompt and the failure reason. If it still fails, do that piece yourself. At most two retries per piece. No loops. Never use the strongest model for searching, reformatting, summarizing or reading.
+
+## 4. Subagent prompt
+A subagent cannot see this conversation, and small models succeed only on narrow tasks. Every prompt contains:
+
+Context: <3-6 lines, English. Paths and URLs, not pasted content>
 Task: <one narrow job>
 Inputs: <paths / URLs>
+Rules: filter output at the source; never dump raw files, logs or HTML. <add the 3-5 relevant lines from the domain reference>
 Done when: <checkable condition>
-Return: <exact format>, max <N> words. Cite file:line or URL for each fact. Write NOT FOUND instead of guessing.
+Return: <exact format>, max <N> words. Cite file:line or URL for each fact. Write NOT FOUND instead of guessing. Do not fix, suggest or explain beyond the question.
 
-4. Quality boosters (use as needed, not all at once)
-- Verify, don't trust: when a cheap subagent returns code, run it or run the tests. When it returns facts, spot-check one or two against the source.
-- Checker pass: for important output, send it to a second haiku or sonnet subagent whose only job is to find errors against a checklist. It never sees how the work was made.
-- Best of 2-3 (only for critical pieces): run 2-3 cheap drafts in parallel, then you pick or merge the best. Usually still cheaper than one top-model pass.
-- Decompose and recompose: break the task into small steps, then you assemble the final answer yourself.
-- Plan once: for a big job, write the plan to a short file first, then let cheaper models execute it step by step.
+## 5. Build a tool when the same lookup repeats
+If the same fetch-and-filter was needed 3 times, or the user says the job is recurring, write a small script that returns only the answer. Build an MCP server only when it needs a live connection or auth, will be used across sessions or by several people, or would be called dozens of times. Read `references/tool-builder.md` first and start from `scripts/mcp-template.mjs`. Check for an existing tool before building. Ask before installing packages, touching credentials or writing to a real system.
 
-5. Token discipline
-- Never read a large file yourself if a haiku subagent can extract the part you need.
-- Search first (grep/glob), then read line ranges, not whole files.
-- Never re-read the same file; keep the subagent's summary.
-- Keep subagent returns short (summaries, not dumps).
-- Batch several small same-level jobs into one subagent call instead of many cold starts.
-- Do not narrate the orchestration to the user. Give them the result.
-- If a subagent result looks thin or wrong, follow the escalation ladder. Do not loop.
-- Compact or start a fresh session between unrelated tasks. Keep lasting rules in CLAUDE.md, not in chat.
+## 6. Quality (use as needed, not all at once)
+- Verify, don't trust: run the code or the narrowest test; spot-check one or two facts against the source.
+- Important output: a second cheap subagent checks it for errors against a checklist.
+- Critical pieces only: 2-3 cheap drafts in parallel; you pick or merge.
+- Big job: a short plan file first, then cheaper models execute it step by step.
 
-6. Long conversations / history
-Subagents cannot read this chat or past chats. When history matters:
-- You write a short context packet from what you already know and pass it in.
-- For saved material (files, memory, docs), let a haiku subagent read it and return only the relevant lines.
+## 7. Session
+- History: write a short context packet from what you know, or let a cheap subagent read saved material and return only the relevant lines.
+- Lasting facts and plans go in a file, not in the chat. Lasting rules go in CLAUDE.md, kept short.
+- When the topic changes or the session is long, tell the user in one line to `/clear` (or `/compact`). If the user asks where the tokens went, or usage looks high, read `references/session.md` and run `node scripts/kb-usage.mjs`.
 
-7. Finish
-You merge everything, do the final check yourself, and give the user one clean answer or file, in their language. Mention a limitation only if it changes what they get. If you made an assumption in step 0 that affects the result, say it in one line.
+## 8. Finish
+Merge everything, do the final check yourself, and give the user one clean answer or file, in their language. Mention a limitation only if it changes what they get. If an assumption from step 0 affects the result, say it in one line.

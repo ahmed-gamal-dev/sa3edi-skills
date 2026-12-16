@@ -21,8 +21,8 @@
 <div dir="ltr">
 
 ```sh
-mkdir -p ~/.claude/skills/el-kebeer
-cp claude/el-kebeer/SKILL.md ~/.claude/skills/el-kebeer/SKILL.md
+mkdir -p ~/.claude/skills
+cp -R claude/el-kebeer ~/.claude/skills/
 ```
 
 </div>
@@ -30,6 +30,42 @@ cp claude/el-kebeer/SKILL.md ~/.claude/skills/el-kebeer/SKILL.md
 بعد كده ناديه بالاسم <code dir="ltr">/el-kebeer</code>، أو سيب الموديل يختاره لوحده لما الطلب يبقى فيه خطوات كتير.
 
 الرد للمستخدم يفضل بلغته. الكود، أسماء الملفات، والأوامر تفضل بالإنجليزي.
+
+## جوه السكيل إيه؟
+
+<div dir="ltr">
+
+| الملف | بيعمل إيه |
+| --- | --- |
+| [`SKILL.md`](SKILL.md) | النواة: توضيح الطلب، ميزانية المخرجات، التوزيع على الموديلات، وإمتى تتبني أداة. |
+| [`references/laravel.md`](references/laravel.md) | أوامر Laravel و PHP اللي بترجّع الإجابة من غير قراءة الكود أو اللوج كله. |
+| [`references/flutter.md`](references/flutter.md) | Flutter و Dart: التحليل، الاختبارات، لوجات بناء Android و iOS. |
+| [`references/devops.md`](references/devops.md) | Kubernetes، Docker، Terraform، CI/CD، السيرفرات، وأدوات السحابة. |
+| [`references/seo.md`](references/seo.md) | الصفحات، Search Console، GA4، Serpstat، ملفات الزحف، والمحتوى. |
+| [`references/tool-builder.md`](references/tool-builder.md) | إمتى تبني سكريبت وإمتى MCP، وقواعد تصميمه عشان يوفّر فعلًا. |
+| [`references/session.md`](references/session.md) | السياق والجلسة، الـ hook الاختياري، وطريقة القياس. |
+| [`scripts/kb-run.sh`](scripts/kb-run.sh) | يشغّل أمر مخرجاته كتير، يحفظ الناتج كله في ملف، ويرجّع كود الخروج وسطور الخطأ وآخر كام سطر. |
+| [`scripts/kb-usage.mjs`](scripts/kb-usage.mjs) | يقرا سجل جلسة Claude Code ويطلع التوكنز لكل موديل وأكبر مخرجات الأدوات. |
+| [`scripts/mcp-template.mjs`](scripts/mcp-template.mjs) | قالب MCP في ملف واحد من غير أي مكتبات، وفيه مثالين: تلخيص لوج، وبيانات SEO لصفحة. |
+| [`scripts/guard-read.mjs`](scripts/guard-read.mjs) | hook اختياري يمنع قراءة ملفات `vendor` والملفات المولّدة واللوجات كاملة. |
+
+</div>
+
+المراجع بتتقرا عند الحاجة بس: مهمة Laravel بتحمّل مرجع Laravel لوحده. السكريبتات محتاجة <code dir="ltr">bash</code> و <code dir="ltr">Node 18+</code>.
+
+### أقيس التوفير إزاي؟
+
+شغّل نفس المهمة مرتين في جلستين جداد، مرة بالطريقة القديمة ومرة بالسكيل، وبعد كل مرة شغّل من فولدر المشروع:
+
+<div dir="ltr">
+
+```sh
+node ~/.claude/skills/el-kebeer/scripts/kb-usage.mjs
+```
+
+</div>
+
+قارن رقم <code dir="ltr">weighted</code> وعدد الـ calls على نفس الموديل. نسبة الاستهلاك من حد الخطة بتتقرا من <code dir="ltr">/usage</code> قبل وبعد؛ السكريبت ما بيحسبهاش.
 
 ## طريقة الشغل في ست خطوات
 
@@ -64,7 +100,8 @@ Done when: The headings use valid Markdown and the original wording is unchanged
 
 - الملف بيدي تعليمات لتوزيع الشغل؛ تنفيذ التوزيع بيعتمد على الموديل والأدوات المتاحة، ومش أداة توجيه آلي مستقلة.
 - إتاحة أسماء الموديلات وأداة <code dir="ltr">Agent</code> بتعتمد على الخطة ونسخة الأداة. السكيل ما اتجربش على كل نسخة.
-- تقليل استهلاك التوكنز هدف للتعليمات. مفيش قياسات مقارنة منشورة هنا أو نسبة توفير مضمونة.
+- تقليل استهلاك التوكنز هدف للتعليمات. مفيش قياسات مقارنة منشورة هنا أو نسبة توفير مضمونة؛ قِس على شغلك بـ <code dir="ltr">kb-usage.mjs</code>.
+- جزء كبير من التوفير في إيد المستخدم: قفل الـ MCP servers اللي مش مستخدمة، <code dir="ltr">/clear</code> بين المواضيع، واختيار الموديل الرئيسي.
 - الوكلاء حسب التعليمات ما بيعتمدوش على إنهم شايفين المحادثة أو تاريخها؛ لازم يوصلهم السياق المطلوب مع المهمة.
 
 </div>
@@ -90,13 +127,41 @@ The main model handles simple questions, short files, and quick edits directly, 
 Run these commands from the repository root:
 
 ```sh
-mkdir -p ~/.claude/skills/el-kebeer
-cp claude/el-kebeer/SKILL.md ~/.claude/skills/el-kebeer/SKILL.md
+mkdir -p ~/.claude/skills
+cp -R claude/el-kebeer ~/.claude/skills/
 ```
 
 Then call it by name (`/el-kebeer`), or let the model pick it up when a request has several steps.
 
 Replies stay in the user's language. Code, file names, and commands stay in English.
+
+## What's inside
+
+| File | What it does |
+| --- | --- |
+| [`SKILL.md`](SKILL.md) | The core: clarifying the request, the output budget, model routing, and when to build a tool. |
+| [`references/laravel.md`](references/laravel.md) | Laravel and PHP commands that return the answer without reading the code or the whole log. |
+| [`references/flutter.md`](references/flutter.md) | Flutter and Dart: analysis, tests, Android and iOS build logs. |
+| [`references/devops.md`](references/devops.md) | Kubernetes, Docker, Terraform, CI/CD, servers, and cloud CLIs. |
+| [`references/seo.md`](references/seo.md) | Pages, Search Console, GA4, Serpstat, crawl exports, and content. |
+| [`references/tool-builder.md`](references/tool-builder.md) | When to build a script and when an MCP server, and the design rules that make it save tokens. |
+| [`references/session.md`](references/session.md) | Context and session habits, the optional hook, and how to measure. |
+| [`scripts/kb-run.sh`](scripts/kb-run.sh) | Runs a noisy command, saves the full output to a file, and returns the exit code, error lines, and a short tail. |
+| [`scripts/kb-usage.mjs`](scripts/kb-usage.mjs) | Reads a Claude Code session transcript and prints tokens per model and the biggest tool results. |
+| [`scripts/mcp-template.mjs`](scripts/mcp-template.mjs) | A single-file MCP server template with no dependencies and two examples: a log summary and on-page SEO facts. |
+| [`scripts/guard-read.mjs`](scripts/guard-read.mjs) | Optional hook that blocks whole-file reads of `vendor`, generated files, and logs. |
+
+References are read only when needed: a Laravel task loads the Laravel reference alone. The scripts need `bash` and Node 18+.
+
+### Measuring the saving
+
+Run the same task twice in two fresh sessions, once the old way and once with the skill, and after each run, from the project folder:
+
+```sh
+node ~/.claude/skills/el-kebeer/scripts/kb-usage.mjs
+```
+
+Compare `weighted` and the number of calls on the same model. Read the share of your plan limit from `/usage` before and after; the script does not compute it.
 
 ## How it works in six steps
 
@@ -131,7 +196,8 @@ This example is a small edit, so the main model handles it directly without suba
 
 - The file gives instructions for assigning work. Execution depends on the model and available tools; it is not a separate automated routing tool.
 - Model names and availability of the `Agent` tool depend on the plan and tool version. The skill has not been tested with every version.
-- Lower token use is an aim of the instructions. There are no published benchmark measurements here or guaranteed savings.
+- Lower token use is an aim of the instructions. There are no published benchmark measurements here or guaranteed savings; measure on your own work with `kb-usage.mjs`.
+- A large part of the saving is in the user's hands: disabling unused MCP servers, `/clear` between topics, and the choice of main model.
 - Under these instructions, subagents do not rely on access to the conversation or its history; include the context they need with each task.
 
 </div>
